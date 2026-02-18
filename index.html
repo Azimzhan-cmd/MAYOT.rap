@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MAYOT | Official Website</title>
+    <style>
+        /* --- CSS СТИЛИ --- */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap');
+
+        :root {
+            --bg-light: #F2F0E4;
+            --bg-dark: #050505;
+            --text-light: #F2F0E4;
+            --text-dark: #050505;
+            --accent: #FF3B30; /* Красный Mayot */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none; /* Скрываем стандартный курсор */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+        }
+
+        /* --- CUSTOM CURSOR --- */
+        .cursor {
+            width: 10px;
+            height: 10px;
+            background: var(--accent);
+            border-radius: 50%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: width 0.3s, height 0.3s, background 0.3s;
+            mix-blend-mode: difference;
+        }
+
+        .cursor.hovered {
+            width: 50px;
+            height: 50px;
+            background: #fff;
+            opacity: 0.1;
+        }
+
+        /* --- LOADER (ПРЕЛОАДЕР) --- */
+        .loader-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: var(--bg-dark);
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-light);
+            transition: transform 0.8s cubic-bezier(0.7, 0, 0.3, 1);
+        }
+
+        .loader-wrapper.loaded {
+            transform: translateY(-100%);
+        }
+
+        .loader-text {
+            font-size: 5vw;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: -2px;
+            position: relative;
+        }
+        
+        .loader-counter {
+            font-family: monospace;
+            margin-top: 20px;
+            font-size: 1.2rem;
+            color: var(--accent);
+        }
+
+        /* --- УТИЛИТЫ --- */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Улучшенная анимация reveal */
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 1s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Анимация для картинок (Zoom-out effect) */
+        .reveal-img {
+            opacity: 0;
+            transform: scale(1.1);
+            transition: all 1.2s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        .reveal-img.active {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* --- НАВИГАЦИЯ --- */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 25px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            mix-blend-mode: difference; 
+            color: #fff;
+        }
+
+        .logo {
+            font-weight: 900;
+            font-size: 1.5rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 30px;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #fff;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            position: relative;
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0%;
+            height: 2px;
+            background: var(--accent);
+            transition: width 0.3s;
+        }
+
+        nav a:hover::after {
+            width: 100%;
+        }
+
+        /* --- HERO SECTION & GLITCH --- */
+        .hero-section {
+            position: relative;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            background-color: var(--bg-light);
+        }
+
+        .center-title {
+            z-index: 10;
+            text-align: center;
+            position: relative;
+        }
+
+        /* Glitch Effect for Title */
+        .glitch-title {
+            font-size: 9vw;
+            font-weight: 900;
+            line-height: 0.8;
+            letter-spacing: -4px;
+            text-transform: uppercase;
+            margin: 0;
+            position: relative;
+            color: var(--text-dark);
+            transition: color 0.2s;
+        }
+
+        .glitch-title::before,
+        .glitch-title::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+        }
+
+        .glitch-title:hover {
+            color: transparent; /* Скрываем оригинал, показываем тени */
+            text-shadow: 2px 0 var(--accent), -2px 0 blue;
+        }
+
+        .glitch-title:hover::before {
+            opacity: 0.5;
+            left: 4px;
+            color: var(--accent);
+            z-index: -1;
+            animation: glitch-anim-1 0.4s infinite linear alternate-reverse;
+        }
+
+        .glitch-title:hover::after {
+            opacity: 0.5;
+            left: -4px;
+            color: blue;
+            z-index: -2;
+            animation: glitch-anim-2 0.4s infinite linear alternate-reverse;
+        }
+
+        @keyframes glitch-anim-1 {
+            0% { clip-path: inset(20% 0 80% 0); }
+            20% { clip-path: inset(60% 0 10% 0); }
+            40% { clip-path: inset(10% 0 50% 0); }
+            60% { clip-path: inset(80% 0 5% 0); }
+            80% { clip-path: inset(30% 0 40% 0); }
+            100% { clip-path: inset(50% 0 30% 0); }
+        }
+
+        @keyframes glitch-anim-2 {
+            0% { clip-path: inset(10% 0 60% 0); }
+            20% { clip-path: inset(30% 0 20% 0); }
+            40% { clip-path: inset(70% 0 10% 0); }
+            60% { clip-path: inset(20% 0 50% 0); }
+            80% { clip-path: inset(60% 0 20% 0); }
+            100% { clip-path: inset(40% 0 40% 0); }
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            letter-spacing: 5px;
+            margin-top: 15px;
+            font-weight: 500;
+            text-transform: uppercase;
+            opacity: 0;
+            animation: fadeIn 1s 1.5s forwards;
+        }
+
+        @keyframes fadeIn { to { opacity: 1; } }
+
+        .image-wrapper {
+            position: absolute;
+            width: 20vw;
+            height: auto;
+            transition: transform 0.1s linear;
+            cursor: pointer;
+            overflow: hidden;
+            border: 1px solid transparent;
+        }
+
+        .image-wrapper:hover {
+            border-color: var(--accent);
+        }
+
+        .image-wrapper img {
+            width: 100%;
+            height: auto;
+            display: block;
+            box-shadow: 15px 15px 40px rgba(0,0,0,0.2);
+            transition: transform 0.7s cubic-bezier(0.165, 0.84, 0.44, 1), filter 0.3s;
+            object-fit: cover;
+        }
+
+        .image-wrapper:hover img {
+            transform: scale(1.1);
+            filter: grayscale(100%) contrast(120%);
+        }
+        
+        .upload-hint {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: var(--accent);
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-align: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            text-transform: uppercase;
+            background: #000;
+            padding: 5px 10px;
+        }
+
+        .image-wrapper:hover .upload-hint { opacity: 1; }
+
+        .left-img { left: 12%; top: 30%; z-index: 2; }
+        .right-img { right: 12%; top: 20%; z-index: 1; }
+
+        /* --- MARQUEE (БЕГУЩАЯ СТРОКА) --- */
+        .marquee-container {
+            background: var(--accent);
+            color: #fff;
+            padding: 15px 0;
+            overflow: hidden;
+            white-space: nowrap;
+            border-top: 2px solid #000;
+            border-bottom: 2px solid #000;
+        }
+
+        .marquee-content {
+            display: inline-block;
+            animation: marquee 20s linear infinite;
+        }
+
+        .marquee-content span {
+            font-size: 2rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            margin-right: 50px;
+        }
+
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* --- ABOUT SECTION --- */
+        .about-section {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            padding: 150px 0;
+        }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 100px;
+            align-items: center;
+        }
+
+        .about-img-container {
+            position: relative;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .about-img-container img {
+            width: 100%;
+            filter: grayscale(100%);
+            transition: filter 0.5s, transform 0.7s;
+        }
+        
+        .about-img-container:hover img {
+            filter: grayscale(0%);
+            transform: scale(1.05);
+        }
+
+        .about-text h2 {
+            font-size: 4rem;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            font-weight: 800;
+            color: var(--accent);
+        }
+
+        .about-text p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            color: #aaa;
+        }
+
+        /* --- TOUR SECTION --- */
+        .tour-section {
+            background-color: var(--bg-light);
+            padding: 150px 0;
+        }
+
+        .section-header {
+            font-size: 5rem;
+            text-transform: uppercase;
+            text-align: center;
+            margin-bottom: 100px;
+            font-weight: 900;
+            letter-spacing: -2px;
+        }
+
+        .tour-list {
+            display: flex;
+            flex-direction: column;
+            border-top: 3px solid #000;
+        }
+
+        .tour-item {
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr;
+            padding: 40px 0;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+            align-items: center;
+            transition: background 0.3s, padding 0.3s;
+            position: relative;
+        }
+
+        .tour-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 0%;
+            background: #000;
+            z-index: -1;
+            transition: width 0.4s ease;
+        }
+
+        .tour-item:hover {
+            color: #fff;
+            padding-left: 20px;
+            padding-right: 20px;
+        }
+        
+        .tour-item:hover::before {
+            width: 100%;
+        }
+
+        .tour-item:hover .tour-venue span { color: #ccc; }
+        .tour-item:hover .btn { border-color: #fff; color: #fff; }
+        .tour-item:hover .btn:hover { background: #fff; color: #000; }
+
+        .tour-date {
+            font-weight: 700;
+            font-size: 1.3rem;
+            font-family: monospace;
+        }
+        
+        .tour-venue strong {
+            font-size: 2rem;
+            text-transform: uppercase;
+            font-weight: 800;
+            display: block;
+        }
+
+        .tour-venue span {
+            font-size: 1rem;
+            color: #666;
+            margin-top: 5px;
+            display: block;
+            transition: color 0.3s;
+        }
+
+        .tour-btn { justify-self: end; }
+
+        .btn {
+            padding: 15px 40px;
+            background: transparent;
+            border: 2px solid #000;
+            color: #000;
+            text-transform: uppercase;
+            font-weight: 700;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .btn:hover {
+            background: #000;
+            color: #fff;
+        }
+
+        /* --- CONTACT SECTION --- */
+        .contact-section {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            padding: 120px 0;
+        }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+        }
+
+        .contact-row h3 {
+            font-size: 1.2rem;
+            color: var(--accent);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .contact-row a {
+            color: #fff;
+            font-size: 1.5rem;
+            text-decoration: none;
+            font-weight: 700;
+            transition: color 0.3s;
+        }
+        
+        .contact-row a:hover {
+            color: var(--accent);
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 20px;
+            background: #111;
+            border: 1px solid #333;
+            color: #fff;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            transition: all 0.3s;
+            margin-bottom: 15px;
+            font-size: 1rem;
+        }
+
+        input:focus, textarea:focus {
+            border-color: var(--accent);
+            background: #1a1a1a;
+        }
+
+        .submit-btn {
+            background: #fff;
+            color: #000;
+            border: none;
+            padding: 20px 50px;
+            text-transform: uppercase;
+            font-weight: 800;
+            letter-spacing: 1px;
+            transition: background 0.3s, transform 0.2s;
+            width: 100%;
+        }
+        
+        .submit-btn:hover {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        footer {
+            background: #000;
+            color: #666;
+            text-align: center;
+            padding: 40px;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            border-top: 1px solid #222;
+        }
+
+        /* Скрытые инпуты */
+        .file-input { display: none; }
+
+        /* АДАПТИВ */
+        @media (max-width: 768px) {
+            .hero-section { flex-direction: column; }
+            .glitch-title { font-size: 18vw; }
+            .image-wrapper { position: relative; width: 85%; margin: 15px 0; left: auto !important; right: auto !important; top: auto !important; }
+            .about-grid, .contact-grid { grid-template-columns: 1fr; gap: 50px; }
+            .tour-item { grid-template-columns: 1fr; gap: 20px; text-align: center; }
+            .tour-btn { justify-self: center; }
+            nav { display: none; }
+            .cursor { display: none; } /* Отключаем кастомный курсор на мобилках */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="cursor"></div>
+
+    <div class="loader-wrapper">
+        <div class="loader-text">MAYOT</div>
+        <div class="loader-counter">0%</div>
+    </div>
+
+    <input type="file" id="upload-hero-1" class="file-input" accept="image/*">
+    <input type="file" id="upload-hero-2" class="file-input" accept="image/*">
+    <input type="file" id="upload-about" class="file-input" accept="image/*">
+
+    <header class="reveal">
+        <div class="logo hover-target">A.D</div>
+        <nav>
+            <ul>
+                <li><a href="#hero" class="hover-target">Home</a></li>
+                <li><a href="#about" class="hover-target">Bio</a></li>
+                <li><a href="#tour" class="hover-target">Tour</a></li>
+                <li><a href="#contact" class="hover-target">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section id="hero" class="hero-section">
+        <div class="image-wrapper left-img parallax reveal-img" data-speed="2" onclick="triggerUpload('upload-hero-1')">
+            <span class="upload-hint">Upload Photo</span>
+            <img id="img-hero-1" src="https://avatars.mds.yandex.net/get-afishanew/5109582/1339442e4d79436241e3941bb12ba316/orig" alt="Upload Here">
+        </div>
+
+        <div class="center-title reveal">
+            <h1 class="glitch-title hover-target" data-text="MAYOT">MAYOT</h1>
+            <div class="subtitle">Melon Music / Global</div>
+        </div>
+
+        <div class="image-wrapper right-img parallax reveal-img" data-speed="-2" onclick="triggerUpload('upload-hero-2')">
+            <span class="upload-hint">Upload Photo</span>
+            <img id="img-hero-2" src="https://i1.sndcdn.com/artworks-gthYowLWgZHzyBYG-yBxiNA-t500x500.jpg" alt="Upload Here">
+        </div>
+    </section>
+
+    <div class="marquee-container">
+        <div class="marquee-content">
+            <span>GHETTO GARDEN</span>
+            <span>MELON MUSIC</span>
+            <span>SCUM OFF THE POT</span>
+            <span>ZAPRAVKA KID</span>
+            <span>GLOBAL TOUR 2026</span>
+            <span>GHETTO GARDEN</span>
+            <span>MELON MUSIC</span>
+            <span>SCUM OFF THE POT</span>
+            <span>ZAPRAVKA KID</span>
+            <span>GLOBAL TOUR 2026</span>
+        </div>
+    </div>
+
+    <section id="about" class="about-section">
+        <div class="container">
+            <div class="about-grid">
+                <div class="about-img-container reveal-img" onclick="triggerUpload('upload-about')">
+                    <span class="upload-hint">Upload Cover</span>
+                    <img id="img-about" src="https://hitfm.ru/b/d/XS_d975tAlcRbtlIMjesWp5sKuUPWAcOdoKmPd7GV5nvNwe0Y21o10ROCTMBoxQZhTpBpL_7WaXQC8Omvy2GX15bEG0PwNABBUM=T9e61204KbBC1dzQVN0VoA.webp" alt="Bio Photo">
+                </div>
+                <div class="about-text reveal">
+                    <h2>Биография</h2>
+                    <p><strong>MAYOT (Артём Никитин)</strong> — один из самых продуктивных и влиятельных артистов новой школы рэпа в России. Уроженец Тюмени, он стал голосом поколения, объединив в своём творчестве агрессивный трэп-звук и глубокую, ранимую лирику.</p>
+                    <p>В составе объединения <strong>MELON MUSIC</strong>, Майот задал тренд на свободный флоу и эксперименты с голосом. Его альбом «Ghetto Garden» стал платиновым хитом.</p>
+                    <br>
+                    <a href="#tour" class="btn hover-target" style="border-color: #fff; color: #fff;">Смотреть Даты Тура</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="tour" class="tour-section">
+        <div class="container">
+            <h2 class="section-header reveal">Tour Dates 2026</h2>
+            
+            <div class="tour-list reveal">
+                <div class="tour-item hover-target">
+                    <div class="tour-date">15.03</div>
+                    <div class="tour-venue">
+                        <strong>МОСКВА</strong>
+                        <span>Atmosphere Club</span>
+                    </div>
+                    <div class="tour-btn">
+                        <a href="#" class="btn">SOLD OUT</a>
+                    </div>
+                </div>
+
+                <div class="tour-item hover-target">
+                    <div class="tour-date">23.02</div>
+                    <div class="tour-venue">
+                        <strong>ТОЛЬЯТТИ</strong>
+                        <span>Клуб "Maison"</span>
+                    </div>
+                    <div class="tour-btn">
+                        <a href="#" class="btn">БИЛЕТЫ</a>
+                    </div>
+                </div>
+
+                <div class="tour-item hover-target">
+                    <div class="tour-date">22.02</div>
+                    <div class="tour-venue">
+                        <strong>ОРЕНБУРГ</strong>
+                        <span>Марасово-Поле</span>
+                    </div>
+                    <div class="tour-btn">
+                        <a href="#" class="btn">БИЛЕТЫ</a>
+                    </div>
+                </div>
+
+                <div class="tour-item hover-target">
+                    <div class="tour-date">18.04</div>
+                    <div class="tour-venue">
+                        <strong>АЛМАТЫ</strong>
+                        <span>Almaty Arena</span>
+                    </div>
+                    <div class="tour-btn">
+                        <a href="#" class="btn">БИЛЕТЫ</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="contact-section">
+        <div class="container reveal">
+            <h2 class="section-header" style="color: #fff; text-align: left;">Connect</h2>
+            <div class="contact-grid">
+                <div class="contact-info">
+                    <div class="contact-row">
+                        <h3>Booking</h3>
+                        <a href="mailto:booking@melonmusic.ru" class="hover-target">booking@melonmusic.ru</a>
+                    </div>
+                    <div class="contact-row">
+                        <h3>Management</h3>
+                        <a href="mailto:manager@mayot.ru" class="hover-target">manager@mayot.ru</a>
+                    </div>
+                </div>
+
+                <form class="contact-form" onsubmit="event.preventDefault(); alert('Отправлено');">
+                    <div class="form-group">
+                        <input type="text" placeholder="NAME" required class="hover-target">
+                    </div>
+                    <div class="form-group">
+                        <input type="email" placeholder="EMAIL" required class="hover-target">
+                    </div>
+                    <div class="form-group">
+                        <textarea rows="4" placeholder="MESSAGE" class="hover-target"></textarea>
+                    </div>
+                    <button type="submit" class="submit-btn hover-target">SEND MESSAGE</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>© 2026 MAYOT. MELON MUSIC WORLDWIDE.</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- 1. ЛОГИКА LOADER (ПРЕЛОАДЕРА) ---
+            const loader = document.querySelector('.loader-wrapper');
+            const counter = document.querySelector('.loader-counter');
+            let count = 0;
+            
+            // Интервал счетчика
+            const interval = setInterval(() => {
+                count += Math.floor(Math.random() * 5) + 1; // Случайный прирост
+                if (count > 100) count = 100;
+                
+                counter.innerText = count + '%';
+                
+                if (count === 100) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        loader.classList.add('loaded'); // Убираем лоадер
+                        
+                        // Запускаем анимации первого экрана
+                        setTimeout(() => {
+                            document.querySelectorAll('#hero .reveal, #hero .reveal-img').forEach(el => el.classList.add('active'));
+                        }, 500);
+                        
+                    }, 500);
+                }
+            }, 30); // Скорость обновления
+
+            // --- 2. КАСТОМНЫЙ КУРСОР ---
+            const cursor = document.querySelector('.cursor');
+            
+            document.addEventListener('mousemove', (e) => {
+                cursor.style.left = e.clientX + 'px';
+                cursor.style.top = e.clientY + 'px';
+            });
+
+            // Эффект при наведении на активные элементы
+            document.querySelectorAll('.hover-target, a, button, .image-wrapper').forEach(link => {
+                link.addEventListener('mouseenter', () => cursor.classList.add('hovered'));
+                link.addEventListener('mouseleave', () => cursor.classList.remove('hovered'));
+            });
+
+            // --- 3. SCROLL ANIMATIONS (INTERSECTION OBSERVER) ---
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            // Следим за текстом и картинками
+            document.querySelectorAll('.reveal, .reveal-img').forEach((el) => observer.observe(el));
+
+            // --- 4. PARALLAX EFFECT ---
+            if (window.innerWidth > 768) {
+                const heroSection = document.getElementById('hero');
+                const parallaxImages = document.querySelectorAll('.parallax');
+
+                heroSection.addEventListener('mousemove', (e) => {
+                    const x = (window.innerWidth - e.pageX * 2) / 100;
+                    const y = (window.innerHeight - e.pageY * 2) / 100;
+
+                    parallaxImages.forEach(img => {
+                        const speed = img.getAttribute('data-speed');
+                        img.style.transform = `translate(${x * speed}px, ${y * speed}px) scale(1)`; // scale(1) чтобы не сбить reveal
+                    });
+                });
+            }
+
+            // --- 5. SMOOTH SCROLL ---
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) target.scrollIntoView({ behavior: 'smooth' });
+                });
+            });
+
+            // --- 6. UPLOAD LOGIC ---
+            window.triggerUpload = function(inputId) {
+                document.getElementById(inputId).click();
+            }
+
+            function setupImageUpload(inputId, imgId) {
+                const input = document.getElementById(inputId);
+                const img = document.getElementById(imgId);
+
+                input.addEventListener('change', function(e) {
+                    const file = e.target.files[0];
+                    if (file) {
+                        const reader = new FileReader();
+                        reader.onload = function(e) {
+                            img.src = e.target.result;
+                        }
+                        reader.readAsDataURL(file);
+                    }
+                });
+            }
+
+            setupImageUpload('upload-hero-1', 'img-hero-1');
+            setupImageUpload('upload-hero-2', 'img-hero-2');
+            setupImageUpload('upload-about', 'img-about');
+        });
+    </script>
+</body>
+</html>
