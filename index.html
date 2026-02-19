@@ -96,7 +96,6 @@
             padding: 0 20px;
         }
 
-        /* Улучшенная анимация reveal */
         .reveal {
             opacity: 0;
             transform: translateY(50px);
@@ -108,7 +107,6 @@
             transform: translateY(0);
         }
 
-        /* Анимация для картинок (Zoom-out effect) */
         .reveal-img {
             opacity: 0;
             transform: scale(1.1);
@@ -133,6 +131,7 @@
             z-index: 1000;
             mix-blend-mode: difference; 
             color: #fff;
+            transition: background 0.3s;
         }
 
         .logo {
@@ -140,6 +139,7 @@
             font-size: 1.5rem;
             letter-spacing: 2px;
             text-transform: uppercase;
+            z-index: 1001;
         }
 
         nav ul {
@@ -173,6 +173,21 @@
             width: 100%;
         }
 
+        /* Кнопка бургера */
+        .burger {
+            display: none;
+            cursor: pointer;
+            z-index: 1001;
+        }
+
+        .burger div {
+            width: 25px;
+            height: 2px;
+            background-color: #fff;
+            margin: 5px;
+            transition: all 0.3s ease;
+        }
+
         /* --- HERO SECTION & GLITCH --- */
         .hero-section {
             position: relative;
@@ -190,7 +205,6 @@
             position: relative;
         }
 
-        /* Glitch Effect for Title */
         .glitch-title {
             font-size: 9vw;
             font-weight: 900;
@@ -215,7 +229,7 @@
         }
 
         .glitch-title:hover {
-            color: transparent; /* Скрываем оригинал, показываем тени */
+            color: transparent;
             text-shadow: 2px 0 var(--accent), -2px 0 blue;
         }
 
@@ -275,9 +289,7 @@
             border: 1px solid transparent;
         }
 
-        .image-wrapper:hover {
-            border-color: var(--accent);
-        }
+        .image-wrapper:hover { border-color: var(--accent); }
 
         .image-wrapper img {
             width: 100%;
@@ -315,7 +327,7 @@
         .left-img { left: 12%; top: 30%; z-index: 2; }
         .right-img { right: 12%; top: 20%; z-index: 1; }
 
-        /* --- MARQUEE (БЕГУЩАЯ СТРОКА) --- */
+        /* --- MARQUEE --- */
         .marquee-container {
             background: var(--accent);
             color: #fff;
@@ -389,6 +401,41 @@
             color: #aaa;
         }
 
+        /* --- MUSIC SECTION --- */
+        .music-section {
+            background-color: var(--bg-dark); 
+            padding: 150px 0;
+            border-top: 1px solid #222;
+        }
+
+        .music-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+        }
+
+        .music-item {
+            background: #0a0a0a;
+            padding: 15px;
+            border: 1px solid #333;
+            transition: transform 0.4s cubic-bezier(0.165, 0.84, 0.44, 1), border-color 0.3s;
+            border-radius: 16px;
+        }
+
+        .music-item:hover {
+            transform: translateY(-10px);
+            border-color: var(--accent);
+            box-shadow: 0 10px 30px rgba(255, 59, 48, 0.1);
+        }
+
+        .music-item iframe {
+            border-radius: 8px;
+            filter: grayscale(30%);
+            transition: filter 0.4s;
+        }
+
+        .music-item:hover iframe { filter: grayscale(0%); }
+
         /* --- TOUR SECTION --- */
         .tour-section {
             background-color: var(--bg-light);
@@ -438,10 +485,7 @@
             padding-right: 20px;
         }
         
-        .tour-item:hover::before {
-            width: 100%;
-        }
-
+        .tour-item:hover::before { width: 100%; }
         .tour-item:hover .tour-venue span { color: #ccc; }
         .tour-item:hover .btn { border-color: #fff; color: #fff; }
         .tour-item:hover .btn:hover { background: #fff; color: #000; }
@@ -515,9 +559,7 @@
             transition: color 0.3s;
         }
         
-        .contact-row a:hover {
-            color: var(--accent);
-        }
+        .contact-row a:hover { color: var(--accent); }
 
         input, textarea {
             width: 100%;
@@ -564,19 +606,65 @@
             border-top: 1px solid #222;
         }
 
-        /* Скрытые инпуты */
         .file-input { display: none; }
 
-        /* АДАПТИВ */
+        /* --- АДАПТИВ & МОБИЛЬНОЕ МЕНЮ --- */
         @media (max-width: 768px) {
+            * { cursor: auto; } /* Возвращаем стандартный курсор на телефонах */
+            .cursor { display: none; }
+
+            header {
+                mix-blend-mode: normal; /* На мобилках blend-mode может конфликтовать с меню */
+                background: rgba(5, 5, 5, 0.9);
+                backdrop-filter: blur(10px);
+                padding: 15px 20px;
+            }
+
+            .burger { display: block; } /* Показываем бургер */
+
+            /* Мобильное меню на весь экран */
+            .nav-menu {
+                position: fixed;
+                right: -100%;
+                top: 0;
+                height: 100vh;
+                width: 100%;
+                background-color: var(--bg-dark);
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                transition: right 0.5s ease;
+                z-index: 1000;
+            }
+
+            .nav-menu.nav-active {
+                right: 0;
+            }
+
+            nav ul {
+                flex-direction: column;
+                align-items: center;
+                gap: 50px;
+            }
+
+            nav a {
+                font-size: 1.8rem;
+            }
+
+            /* Анимация крестика для бургера */
+            .burger.toggle .line1 { transform: rotate(-45deg) translate(-5px, 5px); }
+            .burger.toggle .line2 { opacity: 0; }
+            .burger.toggle .line3 { transform: rotate(45deg) translate(-5px, -5px); }
+
+            /* Корректировка секций */
             .hero-section { flex-direction: column; }
             .glitch-title { font-size: 18vw; }
             .image-wrapper { position: relative; width: 85%; margin: 15px 0; left: auto !important; right: auto !important; top: auto !important; }
             .about-grid, .contact-grid { grid-template-columns: 1fr; gap: 50px; }
+            .about-text h2, .section-header { font-size: 3rem; text-align: center;}
             .tour-item { grid-template-columns: 1fr; gap: 20px; text-align: center; }
             .tour-btn { justify-self: center; }
-            nav { display: none; }
-            .cursor { display: none; } /* Отключаем кастомный курсор на мобилках */
         }
     </style>
 </head>
@@ -595,12 +683,18 @@
 
     <header class="reveal">
         <div class="logo hover-target">A.D</div>
-        <nav>
+        <div class="burger hover-target">
+            <div class="line1"></div>
+            <div class="line2"></div>
+            <div class="line3"></div>
+        </div>
+        <nav class="nav-menu">
             <ul>
-                <li><a href="#hero" class="hover-target">Home</a></li>
-                <li><a href="#about" class="hover-target">Bio</a></li>
-                <li><a href="#tour" class="hover-target">Tour</a></li>
-                <li><a href="#contact" class="hover-target">Contact</a></li>
+                <li><a href="#hero" class="hover-target nav-link">Home</a></li>
+                <li><a href="#about" class="hover-target nav-link">Bio</a></li>
+                <li><a href="#music" class="hover-target nav-link">Music</a></li>
+                <li><a href="#tour" class="hover-target nav-link">Tour</a></li>
+                <li><a href="#contact" class="hover-target nav-link">Contact</a></li>
             </ul>
         </nav>
     </header>
@@ -650,6 +744,24 @@
                     <p>В составе объединения <strong>MELON MUSIC</strong>, Майот задал тренд на свободный флоу и эксперименты с голосом. Его альбом «Ghetto Garden» стал платиновым хитом.</p>
                     <br>
                     <a href="#tour" class="btn hover-target" style="border-color: #fff; color: #fff;">Смотреть Даты Тура</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="music" class="music-section">
+        <div class="container reveal">
+            <h2 class="section-header" style="color: var(--text-light); text-align: left; margin-bottom: 50px;">Discography</h2>
+            
+            <div class="music-grid">
+                <div class="music-item hover-target reveal">
+                    <iframe frameborder="0" style="border:none;width:100%;height:450px;border-radius:12px;" width="100%" height="450" src="https://music.yandex.ru/iframe/#album/11828535"></iframe>
+                </div>
+                <div class="music-item hover-target reveal" style="transition-delay: 0.2s;">
+                    <iframe frameborder="0" style="border:none;width:100%;height:450px;border-radius:12px;" width="100%" height="450" src="https://music.yandex.ru/iframe/#album/24383585"></iframe>
+                </div>
+                <div class="music-item hover-target reveal" style="transition-delay: 0.4s;">
+                     <iframe frameborder="0" style="border:none;width:100%;height:450px;border-radius:12px;" width="100%" height="450" src="https://music.yandex.ru/iframe/#album/33398863"></iframe>
                 </div>
             </div>
         </div>
@@ -745,14 +857,13 @@
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             
-            // --- 1. ЛОГИКА LOADER (ПРЕЛОАДЕРА) ---
+            // --- 1. ЛОГИКА LOADER ---
             const loader = document.querySelector('.loader-wrapper');
             const counter = document.querySelector('.loader-counter');
             let count = 0;
             
-            // Интервал счетчика
             const interval = setInterval(() => {
-                count += Math.floor(Math.random() * 5) + 1; // Случайный прирост
+                count += Math.floor(Math.random() * 5) + 1;
                 if (count > 100) count = 100;
                 
                 counter.innerText = count + '%';
@@ -760,16 +871,13 @@
                 if (count === 100) {
                     clearInterval(interval);
                     setTimeout(() => {
-                        loader.classList.add('loaded'); // Убираем лоадер
-                        
-                        // Запускаем анимации первого экрана
+                        loader.classList.add('loaded');
                         setTimeout(() => {
                             document.querySelectorAll('#hero .reveal, #hero .reveal-img').forEach(el => el.classList.add('active'));
                         }, 500);
-                        
                     }, 500);
                 }
-            }, 30); // Скорость обновления
+            }, 30);
 
             // --- 2. КАСТОМНЫЙ КУРСОР ---
             const cursor = document.querySelector('.cursor');
@@ -779,13 +887,12 @@
                 cursor.style.top = e.clientY + 'px';
             });
 
-            // Эффект при наведении на активные элементы
             document.querySelectorAll('.hover-target, a, button, .image-wrapper').forEach(link => {
                 link.addEventListener('mouseenter', () => cursor.classList.add('hovered'));
                 link.addEventListener('mouseleave', () => cursor.classList.remove('hovered'));
             });
 
-            // --- 3. SCROLL ANIMATIONS (INTERSECTION OBSERVER) ---
+            // --- 3. SCROLL ANIMATIONS ---
             const observer = new IntersectionObserver((entries) => {
                 entries.forEach(entry => {
                     if (entry.isIntersecting) {
@@ -794,7 +901,6 @@
                 });
             }, { threshold: 0.1 });
 
-            // Следим за текстом и картинками
             document.querySelectorAll('.reveal, .reveal-img').forEach((el) => observer.observe(el));
 
             // --- 4. PARALLAX EFFECT ---
@@ -808,7 +914,7 @@
 
                     parallaxImages.forEach(img => {
                         const speed = img.getAttribute('data-speed');
-                        img.style.transform = `translate(${x * speed}px, ${y * speed}px) scale(1)`; // scale(1) чтобы не сбить reveal
+                        img.style.transform = `translate(${x * speed}px, ${y * speed}px) scale(1)`;
                     });
                 });
             }
@@ -846,6 +952,25 @@
             setupImageUpload('upload-hero-1', 'img-hero-1');
             setupImageUpload('upload-hero-2', 'img-hero-2');
             setupImageUpload('upload-about', 'img-about');
+
+            // --- 7. МОБИЛЬНОЕ МЕНЮ (БУРГЕР) ---
+            const burger = document.querySelector('.burger');
+            const nav = document.querySelector('.nav-menu');
+            const navLinks = document.querySelectorAll('.nav-link');
+
+            // Открытие/закрытие по клику на бургер
+            burger.addEventListener('click', () => {
+                nav.classList.toggle('nav-active');
+                burger.classList.toggle('toggle');
+            });
+
+            // Закрытие меню при клике на любую ссылку
+            navLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    nav.classList.remove('nav-active');
+                    burger.classList.remove('toggle');
+                });
+            });
         });
     </script>
 </body>
